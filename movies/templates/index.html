@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SVECW College Theater</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: url("{% static 'movies/images/image.png' %}") no-repeat center center fixed;
+      background-size: cover;
+      position: relative;
+    }
+
+    /* Slight blur overlay for background */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.2); /* slight white overlay */
+      backdrop-filter: blur(2px); /* slight blur */
+      z-index: 0;
+    }
+
+    header {
+      background: rgba(37, 99, 235, 0.9);
+      color: white;
+      text-align: center;
+      padding: 15px 0;
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .content {
+      position: relative;
+      text-align: center;
+      padding: 60px 20px;
+      flex: 1; /* so that footer sticks to bottom */
+      z-index: 2;
+    }
+
+    .content h1 {
+      font-size: 32px;
+      color: #f2f2f2ff;
+      margin-bottom: 10px;
+    }
+
+    .content p {
+      font-size: 17px;
+      color: #a6b2c6ff;
+      margin-bottom: 40px;
+      font-weight: 500;
+    }
+
+    .login-container {
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      flex-wrap: wrap;
+    }
+
+    .login-box {
+      width: 280px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      padding: 25px;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .login-box:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .login-box h2 {
+      font-size: 20px;
+      color: white;
+      margin-bottom: 20px;
+      padding: 12px;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .student {
+      background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    }
+
+    .admin {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 25px;
+      margin-top: 10px;
+      background: #2563eb;
+      color: white;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background: #1d4ed8;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      font-size: 14px;
+      color: #333;
+      background: rgba(255, 255, 255, 0.85);
+      position: relative;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    SHRI VISHNU ENGINEERING COLLEGE FOR WOMEN (Autonomous)
+  </header>
+
+  <div class="content">
+    <h1>🎬 Welcome to College CineSpot</h1>
+    <p>Login to continue — Students can vote and book tickets, Admins manage screenings.</p>
+
+    <div class="login-container">
+      <div class="login-box">
+        <h2 class="student">Student Login</h2>
+        <a href="{% url 'login' %}" class="btn">Login</a>
+      </div>
+
+      <div class="login-box">
+        <h2 class="admin">Admin Login</h2>
+        <a href="{% url 'admin_login' %}" class="btn">Login</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 SVECW College Theater | All Rights Reserved
+  </footer>
+</body>
+</html>

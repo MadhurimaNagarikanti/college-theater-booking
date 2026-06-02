@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <h1>🎬 SVECW College Theater</h1>
+  <div>
+    <a href="{% url 'index' %}">Home</a>
+    <a href="{% url 'logout' %}">Logout</a>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="screenings-container">
+  <h1 style="color:black;">Upcoming Screenings</h1>
+
+  {% for scr in screenings %}
+  <div class="card">
+
+    <!-- LEFT (POSTER) -->
+    <div class="left">
+      {% if scr.poster %}
+        <img src="{{ scr.poster.url }}" class="poster">
+      {% else %}
+        <div class="poster placeholder">No Poster</div>
+      {% endif %}
+    </div>
+
+    <!-- RIGHT (DETAILS) -->
+    <div class="right">
+      <h3>{{ scr.title }}</h3>
+      <p><strong>Date & Time:</strong> {{ scr.screening_datetime }}</p>
+      <p><strong>Price:</strong> ₹{{ scr.price }}</p>
+      <p><strong>Interest Deadline:</strong> {{ scr.interest_deadline }}</p>
+
+   <input type="checkbox"
+       class="interest-checkbox"
+       data-pk="{{ scr.id }}"
+       {% if user in scr.interested_students.all %}checked{% endif %}
+       {% if scr.interest_deadline < now %}disabled{% endif %}>
+
+      <!-- INTEREST COUNT -->
+      <p>
+        Interested Students:
+        <strong>
+          <span id="count-{{ scr.id }}">{{ scr.interested_students.count }}</span>
+        </strong>
+      </p>
+
+      <!-- PURCHASE SECTION -->
+      {% if scr.confirmed and scr.screening_datetime > now %}
+        <p style="color:green;"><strong>Screening Confirmed</strong></p>
+
+        {% if user in scr.interested_students.all %}
+          {% if user in scr.ticket_holders.all %}
+            <p>You already booked a ticket.</p>
+          {% else %}
+            <a href="{% url 'purchase_ticket' scr.id %}" class="purchase-ticket">
+              Purchase Ticket
+            </a>
+          {% endif %}
+        {% else %}
+          <p>You did not mark interest.</p>
+        {% endif %}
+      {% else %}
+        <p style="color:#555;">Screening not confirmed yet.</p>
+      {% endif %}
+
+    </div>
+  </div>
+  {% empty %}
+    <p>No screenings available.</p>
+  {% endfor %}
+</div>
+
+<!-- ================= JS (BOTTOM ONLY) ================= -->
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+$(document).ready(function () {
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.startsWith(name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  const csrftoken = getCookie('csrftoken');
+
+  $('.interest-checkbox').on('change', function () {
+    const checkbox = $(this);
+    const pk = checkbox.data('pk');
+
+    $.ajax({
+      url: '/toggle-interest/' + pk + '/',
+      type: 'POST',
+      headers: { 'X-CSRFToken': csrftoken },
+      success: function (resp) {
+        $('#count-' + pk).text(resp.count);
+      },
+      error: function () {
+        alert("Something went wrong");
+      }
+    });
+  });
+
+});
+</script>
+
+<!-- ================= STYLES ================= -->
+
+<style>
+body {
+  background-color: #818cf8;
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+}
+
+.navbar {
+  background: white;
+  padding: 15px 40px;
+  position: fixed;
+  width: 100%;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.screenings-container {
+  padding: 120px 20px;
+}
+
+.card {
+  background: white;
+  max-width: 800px;
+  margin: 20px auto;
+  display: flex;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.poster {
+  width: 250px;
+  height: 200px;
+  object-fit: cover;
+}
+
+.poster.placeholder {
+  width: 250px;
+  height: 200px;
+  background: #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.right {
+  padding: 20px;
+  flex: 1;
+}
+
+.purchase-ticket {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 20px;
+  background: #4f46e5;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+}
+</style>
+
+{% endblock %}

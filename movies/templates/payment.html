@@ -1,0 +1,27 @@
+<h2>Pay for {{ screening.title }}</h2>
+
+<button id="rzp-button">Pay ₹{{ screening.price }}</button>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+var options = {
+  "key": "{{ razorpay_key }}",
+  "amount": "{{ order.amount }}",
+  "currency": "INR",
+  "name": "College CineSpot",
+  "description": "{{ screening.title }} Ticket",
+  "order_id": "{{ order.id }}",
+  "handler": function (response){
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = "{% url 'payment_success' screening.id %}";
+    form.innerHTML = `
+      {% csrf_token %}
+      <input type="hidden" name="razorpay_payment_id" value="${response.razorpay_payment_id}">
+    `;
+    document.body.appendChild(form);
+    form.submit();
+  }
+};
+new Razorpay(options).open();
+</script>

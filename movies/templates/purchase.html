@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="text-align:center; margin-top:80px;">
+
+  <h2>🎟️ Purchase Ticket for "{{ screening.title }}"</h2>
+
+  <p><strong>Total Capacity:</strong> 156</p>
+  <p><strong>Interested Students:</strong> {{ screening.interested_students.count }}</p>
+  <p><strong>Ticket Price:</strong> ₹{{ screening.price }}</p>
+
+  <p style="color:green; font-weight:600;">
+    Movie confirmed! Click below to complete payment.
+  </p>
+
+  <form method="POST">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-success btn-lg">
+      💳 Pay ₹{{ screening.price }} & Book Ticket
+    </button>
+  </form>
+
+</div>
+{% endblock %}

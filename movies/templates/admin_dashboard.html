@@ -1,0 +1,32 @@
+<!-- movies/templates/admin_dashboard.html -->
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Admin Dashboard</h2>
+  <p>Now: {{ now }}</p>
+  <table>
+    <thead>
+      <tr><th>Title</th><th>Datetime</th><th>Deadline</th><th>Interested</th><th>Capacity</th><th>Confirmed</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for scr in screenings %}
+      <tr>
+        <td>{{ scr.title }}</td>
+        <td>{{ scr.screening_datetime }}</td>
+        <td>{{ scr.interest_deadline }}</td>
+        <td>{{ scr.interested_count }}</td>
+        <td>{{ scr.capacity }}</td>
+        <td>{{ scr.confirmed }}</td>
+        <td>
+          <form method="post" style="display:inline">
+            {% csrf_token %}
+            <input type="hidden" name="screening_id" value="{{ scr.id }}">
+            <button name="action" value="confirm">Confirm</button>
+            <button name="action" value="cancel">Cancel</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p>Tip: Use the Django admin panel to create screenings with poster URL, price and deadlines.</p>
+{% endblock %}
